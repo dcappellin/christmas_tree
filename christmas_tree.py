@@ -1,30 +1,115 @@
+"""Print a centered ASCII Christmas tree."""
+
+from __future__ import annotations
+
 import argparse
 import random
+from typing import Optional
 
 
-def print_christmas_tree(base_size: int) -> None:
-    """Stampa un albero di Natale ASCII con decorazioni '@' casuali."""
-    if base_size < 1:
-        raise ValueError("tree_base_size deve essere >= 1")
+def print_christmas_tree(
+    tree_base_size: int,
+    *,
+    seed: Optional[int] = None,
+    deco_char: str = "@",
+    trunk_char: str = "#",
+    trunk_height: int = 1,
+) -> None:
+    """Print a centered ASCII Christmas tree.
 
-    size = base_size + 1 if base_size % 2 == 0 else base_size
-    indent = size // 2
+    Each row is two columns wider than the previous and its left edge moves one
+    column inward, so every row stays centered on the trunk.
 
-    width = 1
-    while width <= size:
-        row = list('*' * width)
-        for _ in range(width // 2):
-            row[random.randrange(width)] = '@'
-        print(' ' * indent + ''.join(row))
-        width += 2
+    Raises:
+        ValueError: if ``tree_base_size`` is smaller than 1.
+    """
+    if tree_base_size < 1:
+        raise ValueError(f"tree_base_size must be >= 1, got {tree_base_size}")
+
+    # Local RNG: reproducible output, and we never mutate the global random state.
+    rng = random.Random(seed)
+
+    # Round an even base up to the next odd width so the triangle is symmetric.
+    base = tree_base_size + 1 if tree_base_size % 2 == 0 else tree_base_size
+    center = base // 2
+
+    indent = center
+    steps = 1
+    while steps <= base:
+        row = ["*"] * steps
+        # Place `steps // 2` decorations at random, distinct positions.
+        for pos in rng.sample(range(steps), steps // 2):
+            row[pos] = deco_char
+        print(" " * indent + "".join(row))
+        steps += 2
         indent -= 1
 
-    print(' ' * (size // 2) + '#')
+    for _ in range(trunk_height):
+        print(" " * center + trunk_char)
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Print an ASCII Christmas tree')
-    parser.add_argument('tree_base_size', metavar='N', type=int, help='size of tree base')
-    args = parser.parse_args()
+def _positive_int(value: str) -> int:
+    """argparse type that accepts only integers >= 1 (usage error otherwise)."""
+    try:
+        n = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{value}' is not an integer")
+    if n < 1:
+        raise argparse.ArgumentTypeError(f"'{value}' must be >= 1")
+    return n
 
-    print_christmas_tree(args.tree_base_size)
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Print a centered ASCII Christmas tree.",
+        prog="python3 christmas_tree.py",
+    )
+    parser.add_argument(
+        "tree_base_size",
+        metavar="N",
+        type=_positive_int,
+        help="width of the tree base (must be >= 1)",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="random seed for reproducible decoration (optional)",
+    )
+    parser.add_argument(
+        "--deco",
+        type=str,
+        default="@",
+        help="character used to decorate the tree (default: @)",
+    )
+    parser.add_argument(
+        "--trunk",
+        type=str,
+        default="#",
+        help="character used for the trunk (default: #)",
+    )
+    parser.add_argument(
+        "--trunk-height",
+        type=int,
+        default=1,
+        metavar="H",
+        help="number of trunk lines (default: 1, use 0 to omit)",
+    )
+    return parser
+
+
+def main(argv: Optional[list[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    print_christmas_tree(
+        args.tree_base_size,
+        seed=args.seed,
+        deco_char=args.deco,
+        trunk_char=args.trunk,
+        trunk_height=args.trunk_height,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

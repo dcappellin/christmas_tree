@@ -1,27 +1,83 @@
 # print_christmas_tree
-Print an ASCII Christmas Tree
 
-Positional arguments:
+Print a centered ASCII Christmas tree. 🎄
 
-    N           size of tree base
+Each row is two columns wider than the previous one and its left edge moves one
+column inward, so every row stays centered on the trunk. Rows are decorated with
+random characters, and the decorations change on every run unless you pass a
+seed.
 
-Examples:
+## Usage
 
-    python3 print_christmas_tree 5
-    
-      *
-     *@*
-    *@@**
-      #
+```
+python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-height H]
+```
 
-    python3 print_christmas_tree 10
-    
-         *
-        **@
-       @***@
-      *@*@*@*
-     ***@***@*
-    *@@***@@*@*
-         #
-        
+### Arguments
+
+| Argument | Description | Default |
+|----------|-------------|---------|
+| `N` | width of the tree base (rounded up to the next odd number; must be `>= 1`) | — |
+
+### Options
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `--seed SEED` | integer seed for reproducible `@` placement (optional) | random |
+| `--deco CHAR` | character used to decorate the tree | `@` |
+| `--trunk CHAR` | character used for the trunk | `#` |
+| `--trunk-height H` | number of trunk lines (use `0` to omit the trunk) | `1` |
+
+## Examples
+
+```console
+$ python3 print_christmas_tree 5 --seed 42
+  *
+ **@
+@***@
+  #
+```
+
+```console
+$ python3 print_christmas_tree 10 --seed 7
+     *
+    *@*
+   *@*@*
+  @****@@
+ *@@*@***@
+@**@***@@*@
+     #
+```
+
+```console
+$ python3 print_christmas_tree 5 --seed 42 --trunk-height 3
+  *
+ **@
+@***@
+  #
+  #
+  #
+```
+
+```console
+$ python3 print_christmas_tree 5 --seed 1 --deco X --trunk +
+  *
+ X**
+X***X
+  +
+```
+
+## Notes
+
+- Without a `--seed` the `@` decorations change on every run.
+- Even values (e.g. `6`, `10`) are rounded up to the nearest odd width so the
+  tree stays symmetric.
+- Invalid input (e.g. `0` or `-5`) is rejected with a usage error (exit code 2).
+
+## Running the tests
+
+```console
+$ python3 -m unittest tests.test_christmas_tree -v
+```
+
 Happy Christmas!
