@@ -1,47 +1,47 @@
-# AGENTS.md — istruzioni per l'agente
+# AGENTS.md — instructions for the agent
 
-Questo file raccoglie le regole operative da seguire quando lavori su questo
-progetto. È la fonte di istruzioni condivisa: viene letta sia da me sia da altri
-agenti (es. Claude Code).
+This file collects the operational rules to follow when working on this
+project. It is the shared source of instructions: it is read by both me and
+other agents (e.g. Claude Code).
 
 ## Versioning — SemVerDoc
 
-Questo progetto segue la specifica **Semantic Versioning for Documents (SemVerDoc)**
-(https://raw.githubusercontent.com/nils-tekampe/semverdoc/refs/heads/master/semverdoc.md),
-che a sua volta si basa su semver.org.
+This project follows the **Semantic Versioning for Documents (SemVerDoc)**
+specification (https://raw.githubusercontent.com/nils-tekampe/semverdoc/refs/heads/master/semverdoc.md),
+which in turn is based on semver.org.
 
-### Fonte unica della versione
+### Single source of truth for the version
 
-Il numero di versione è una **singola fonte di verità**, contenuta in
-**`version.txt`** alla radice del progetto. Non modificare la versione in nessun
-altro file.
+The version number is a **single source of truth**, contained in
+**`version.txt`** at the root of the project. Do not modify the version in any
+other file.
 
-### Regole di incremento (X.Y.Z, interi ≥ 0, senza zeri iniziali)
+### Bump rules (X.Y.Z, integers ≥ 0, no leading zeros)
 
-- **PATCH** (`X.Y.Z` → `X.Y.(Z+1)`): fix di bug, refactoring, piccoli errori.
-- **MINOR** (`X.Y.Z` → `X.(Y+1).0`): aggiunta o rimozione di informazione.
-- **MAJOR** (`X.Y.Z` → `(X+1).0.0`): cambiamenti significativi o strutturali;
-  le componenti Y e Z tornano a 0.
+- **PATCH** (`X.Y.Z` → `X.Y.(Z+1)`): bug fixes, refactoring, small errors.
+- **MINOR** (`X.Y.Z` → `X.(Y+1).0`): addition or removal of information.
+- **MAJOR** (`X.Y.Z` → `(X+1).0.0`): significant or structural changes;
+  the Y and Z components reset to 0.
 
-Esempio di progresso: `1.0.0` → `1.1.0` → `1.1.1` → `2.0.0`.
+Example of progress: `1.0.0` → `1.1.0` → `1.1.1` → `2.0.0`.
 
-### Workflow di rilascio
+### Release workflow
 
-1. Fai la modifica.
-2. Aggiorna `version.txt` con il nuovo numero.
-3. `git add version.txt && git commit -m "Bump to X.Y.Z: <descrizione>"`.
-4. Crea un tag annotato: `git tag -a vX.Y.Z -m "Release X.Y.Z per SemVerDoc"`.
+1. Make the change.
+2. Update `version.txt` with the new number.
+3. `git add version.txt && git commit -m "Bump to X.Y.Z: <description>"`.
+4. Create an annotated tag: `git tag -a vX.Y.Z -m "Release X.Y.Z per SemVerDoc"`.
 
-Una versione, una volta taggata, non deve più cambiare: ogni modifica successiva
-è una nuova versione con il suo nuovo tag.
+A version, once tagged, must not change anymore: every subsequent change is a
+new version with its own new tag.
 
-### Leggere la versione corrente
+### Reading the current version
 
 ```console
 $ git describe --tags HEAD | sed 's/^v//'   # → 1.0.0
 $ cat version.txt                            # → 1.0.0
 ```
 
-### Convenzione dei tag
+### Tag convention
 
-Tag annotati, prefissi con `v`, es. `v1.0.0`, `v1.1.0`, `v2.0.0`.
+Annotated tags, prefixed with `v`, e.g. `v1.0.0`, `v1.1.0`, `v2.0.0`.
