@@ -1,9 +1,9 @@
 name: Create Release
 
-# Ad ogni push di un nuovo tag (es. v1.3.0) crea una GitHub Release:
-#  - nome della release = nome del tag
-#  - pubblicata come "latest" (draft=false, prerelease=false)
-#  - body con "Full Changelog: PRECEDENTE...NUOVO" linkato alla pagina compare
+# Create a GitHub Release on every push of a new tag (e.g. v1.4.0):
+#  - release name = tag name
+#  - published as "latest" (draft=false, prerelease=false)
+#  - body: "**Full Changelog**: https://github.com/<repo>/compare/<previous>...<current>"
 on:
   push:
     tags:
@@ -19,23 +19,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # serve tutta la cronologia per trovare il tag precedente
+          fetch-depth: 0  # full history is needed to find the previous tag
 
-      - name: Trova il tag precedente
+      - name: Find the previous tag
         id: prev
         run: |
-          PREV_TAG=""
-          # Tag precedente = ultimo tag raggiungibile dal commit genitore di quello nuovo
-          if git describe --tags --abbrev=0 "${GITHUB_SHA}^" >/dev/null 2>&1; then
-            PREV_TAG="$(git describe --tags --abbrev=0 "${GITHUB_SHA}^")"
-          fi
+          PREV_TAG="$(git describe --tags --abbrev=0 "${GITHUB_SHA}^" 2>/dev/null || true)"
           echo "previous_tag=${PREV_TAG}" >> "$GITHUB_OUTPUT"
 
-      - name: Crea la Release
+      - name: Build the release body
+        id: body
+        run: |
+          REPO="${{ github.repository }}"
+          NEW_TAG="${{ github.ref_name }}"
+          PREV_TAG="${{ steps.prev.outputs.previous_tag }}"
+          if [ -n "${PREV_TAG}" ]; then
+            BODY="**Full Changelog**: https://github.com/${REPO}/compare/${PREV_TAG}...${NEW_TAG}"
+          else
+            BODY="**Full Changelog**: https://github.com/${REPO}/compare/${NEW_TAG}"
+          fi
+          echo "body=${BODY}" >> "$GITHUB_OUTPUT"
+
+      - name: Create the Release
         uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
-          body: "${{ steps.prev.outputs.previous_tag != '' && format('Full Changelog: [{0}...{1}](https://github.com/{2}/compare/{0}...{1}', steps.prev.outputs.previous_tag, steps.prev.outputs.tag_name, github.repository) || format('Full Changelog: [{0}](https://github.com/{1}/compare/{0}', steps.prev.outputs.tag_name, github.repository) }}"
+          body: ${{ steps.body.outputs.body }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
