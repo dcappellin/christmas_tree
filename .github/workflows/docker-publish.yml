@@ -1,0 +1,44 @@
+name: Publish Docker image
+
+# On every push of a new tag (e.g. v1.9.0):
+#  - build the Dockerfile
+#  - push to GitHub Container Registry (GHCR) as ghcr.io/<owner>/<repo>
+#  - tag the image with the version (1.9.0) and with "latest"
+# The "Package" entry appears automatically in the repo's About section
+# (or under github.com/<owner>?tab=packages) after the first successful push.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:  # allow manual runs from the Actions tab
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract version from tag
+        id: meta
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}:${{ steps.meta.outputs.version }}
+            ghcr.io/${{ github.repository }}:latest
