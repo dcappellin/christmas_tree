@@ -1,14 +1,23 @@
 """Tests for christmas_tree.print_christmas_tree and its CLI."""
 
 import io
+import os
 import re
 import unittest
 from contextlib import redirect_stdout
+from unittest import mock
 
 from christmas_tree import BColors, main, print_christmas_tree
 
 # Matches ANSI escape sequences like "\x1b[93m".
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
+
+
+class TtyStringIO(io.StringIO):
+    """StringIO that pretends to be a terminal."""
+
+    def isatty(self) -> bool:
+        return True
 
 
 def render(tree_base_size, **kwargs):
@@ -63,10 +72,42 @@ class ChristmasTreeTest(unittest.TestCase):
 
     def test_color_codes_present(self):
         # the star, decorations and trunk each carry their own ANSI color
-        out = render(5, seed=42, deco_char="@", trunk_char="#")
+        out = render(5, seed=42, deco_char="@", trunk_char="#", use_color=True)
         self.assertIn(f"{BColors.YELLOW}★{BColors.ENDC}", out)
         self.assertIn(BColors.RED, out)
         self.assertIn(BColors.DARKYELLOW, out)
+
+    def test_colors_off_when_redirected(self):
+        # redirect_stdout gives a non-tty stream: no ANSI codes are emitted
+        self.assertNotIn("\x1b", render(5, seed=42))
+
+    def test_use_color_forces_colors(self):
+        out = render(5, seed=42, use_color=True)
+        self.assertIn(BColors.RED, out)
+
+    def test_auto_color_on_tty(self):
+        buf = TtyStringIO()
+        with redirect_stdout(buf):
+            print_christmas_tree(5, seed=42)
+        self.assertIn("\x1b", buf.getvalue())
+
+    def test_no_color_env_var(self):
+        buf = TtyStringIO()
+        with redirect_stdout(buf), mock.patch.dict(os.environ, {"NO_COLOR": "1"}):
+            print_christmas_tree(5, seed=42)
+        self.assertNotIn("\x1b", buf.getvalue())
+
+    def test_cli_color_flag(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(main(["5", "--seed", "1", "--color"]), 0)
+        self.assertIn("\x1b", buf.getvalue())
+
+    def test_cli_no_color_flag(self):
+        buf = TtyStringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(main(["5", "--seed", "1", "--no-color"]), 0)
+        self.assertNotIn("\x1b", buf.getvalue())
 
     def test_custom_characters(self):
         out = plain(render(5, seed=42, deco_char="X", trunk_char="+"))

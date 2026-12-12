@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import random
+import sys
 from typing import Optional
 
 
@@ -14,6 +16,20 @@ class BColors:
     ENDC = "\033[0m"
 
 
+def _color_enabled(stream, use_color: Optional[bool]) -> bool:
+    """Whether ANSI colors should be emitted.
+
+    ``use_color`` forces the decision when not ``None``; otherwise colors are
+    enabled only when ``stream`` is a terminal and the ``NO_COLOR`` environment
+    variable is unset (https://no-color.org).
+    """
+    if use_color is not None:
+        return use_color
+    if os.environ.get("NO_COLOR"):
+        return False
+    return stream.isatty()
+
+
 def print_christmas_tree(
     tree_base_size: int,
     *,
@@ -22,6 +38,7 @@ def print_christmas_tree(
     trunk_char: str = "#",
     trunk_height: int = 1,
     show_star: bool = True,
+    use_color: Optional[bool] = None,
 ) -> None:
     """Print a centered ASCII Christmas tree with colors.
 
@@ -30,11 +47,19 @@ def print_christmas_tree(
     colored red and the trunk dark yellow. By default a yellow star is printed on
     top; pass ``show_star=False`` to omit it (like version 1.0.0).
 
+    Colors are emitted only when the output stream is a terminal and ``NO_COLOR``
+    is unset; pass ``use_color=True``/``False`` to override the auto-detection.
+
     Raises:
         ValueError: if ``tree_base_size`` is smaller than 1.
     """
     if tree_base_size < 1:
         raise ValueError(f"tree_base_size must be >= 1, got {tree_base_size}")
+
+    color = _color_enabled(sys.stdout, use_color)
+
+    def paint(ansi_code: str, text: str) -> str:
+        return f"{ansi_code}{text}{BColors.ENDC}" if color else text
 
     # Local RNG: reproducible output, and we never mutate the global random state.
     rng = random.Random(seed)
@@ -45,7 +70,7 @@ def print_christmas_tree(
 
     # Optional yellow star on top, centered exactly like every tree row.
     if show_star:
-        print(" " * center + f"{BColors.YELLOW}★{BColors.ENDC}")
+        print(" " * center + paint(BColors.YELLOW, "★"))
 
     indent = center
     steps = 1
@@ -53,12 +78,12 @@ def print_christmas_tree(
         row = ["*"] * steps
         # Place `steps // 2` decorations at random, distinct positions.
         for pos in rng.sample(range(steps), steps // 2):
-            row[pos] = f"{BColors.RED}{deco_char}{BColors.ENDC}"
+            row[pos] = paint(BColors.RED, deco_char)
         print(" " * indent + "".join(row))
         steps += 2
         indent -= 1
 
-    colored_trunk = f"{BColors.DARKYELLOW}{trunk_char}{BColors.ENDC}"
+    colored_trunk = paint(BColors.DARKYELLOW, trunk_char)
     for _ in range(trunk_height):
         print(" " * center + colored_trunk)
 
@@ -116,6 +141,20 @@ def build_parser() -> argparse.ArgumentParser:
         dest="show_star",
         help="omit the star on top (backward-compatible with version 1.0.0)",
     )
+    color_group = parser.add_mutually_exclusive_group()
+    color_group.add_argument(
+        "--color",
+        action="store_true",
+        dest="use_color",
+        default=None,
+        help="force colored output (default: color only on a terminal)",
+    )
+    color_group.add_argument(
+        "--no-color",
+        action="store_false",
+        dest="use_color",
+        help="disable colors (the NO_COLOR env var has the same effect)",
+    )
     return parser
 
 
@@ -129,6 +168,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         trunk_char=args.trunk,
         trunk_height=args.trunk_height,
         show_star=args.show_star,
+        use_color=args.use_color,
     )
     return 0
 
