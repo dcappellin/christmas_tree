@@ -1,7 +1,7 @@
 # Build the Christmas-tree CLI as a Docker image:
 #   docker build -t christmas-tree .
-#   docker run --rm christmas-tree --height 10
-FROM python:3.12-slim
+#   docker run --rm christmas-tree 10
+FROM python:3.15-slim
 
 WORKDIR /app
 
