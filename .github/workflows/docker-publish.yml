@@ -39,6 +39,8 @@ jobs:
         with:
           context: .
           push: true
+          provenance: false  # no attestation manifest (avoids the "unknown/unknown" platform entry on GHCR)
+          sbom: false
           tags: |
             ghcr.io/${{ github.repository }}:${{ steps.meta.outputs.version }}
             ghcr.io/${{ github.repository }}:latest
