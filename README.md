@@ -34,6 +34,18 @@ python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-
 | `--color` | force colored output | auto (terminal only) |
 | `--no-color` | disable colored output | — |
 
+## Install (optional)
+
+Install the package to get a `christmas-tree` command on your PATH:
+
+```console
+$ pip install .
+$ christmas-tree 5
+```
+
+The version number is read dynamically from `version.txt` (single source of
+truth, see `AGENTS.md`).
+
 ## Examples
 
 ```console

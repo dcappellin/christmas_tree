@@ -1,3 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "christmas-tree"
+description = "Print a centered ASCII Christmas tree."
+requires-python = ">=3.9"
+dynamic = ["version"]  # single source of truth: version.txt (see AGENTS.md)
+
+[project.scripts]
+christmas-tree = "christmas_tree:main"
+
+[tool.setuptools]
+py-modules = ["christmas_tree"]
+
+[tool.setuptools.dynamic]
+version = { file = "version.txt" }
+
 [tool.ruff]
 # Keep Python 3.9 compatibility: annotations stay as Optional[...] (no PEP 604).
 target-version = "py39"
