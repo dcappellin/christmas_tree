@@ -121,6 +121,11 @@ X***X
   `--deco`/`--trunk` values) is rejected with a usage error (exit code 2).
 - Characters that are special in the shell (e.g. `#`) must be passed as a single quoted string, e.g. `--deco "#"`. The trunk already defaults to `#`, so you only need to quote when changing the decoration.
 
+## AI-assisted development
+
+Since version 1.0.0, the development of this project has been assisted by the
+following language models: **Ornith 1.5 9B** and **Qwen4 35B A3B**.
+
 ## Running the tests
 
 ```console
