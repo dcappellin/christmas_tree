@@ -30,7 +30,7 @@ Example of progress: `1.0.0` → `1.1.0` → `1.1.1` → `2.0.0`.
 1. Make the change.
 2. Update `version.txt` with the new number.
 3. `git add version.txt && git commit -m "Bump to X.Y.Z: <description>"`.
-4. Create an annotated tag: `git tag -a vX.Y.Z -m "Release X.Y.Z per SemVerDoc"`.
+4. Create an annotated tag: `git tag -a vX.Y.Z -m "<summary (max 50 chars) of the changes relative to the previous tag>"`.
 
 A version, once tagged, must not change anymore: every subsequent change is a
 new version with its own new tag.
