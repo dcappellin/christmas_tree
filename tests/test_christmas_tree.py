@@ -148,6 +148,20 @@ class ChristmasTreeTest(unittest.TestCase):
                 main(["-5"])
         self.assertEqual(exc.exception.code, 2)  # argparse usage error
 
+    def test_cli_rejects_multi_char_deco(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            with self.assertRaises(SystemExit) as exc:
+                main(["5", "--deco", "XX"])
+        self.assertEqual(exc.exception.code, 2)
+
+    def test_cli_rejects_multi_char_trunk(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            with self.assertRaises(SystemExit) as exc:
+                main(["5", "--trunk", "++"])
+        self.assertEqual(exc.exception.code, 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

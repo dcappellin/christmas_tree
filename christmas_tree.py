@@ -99,6 +99,15 @@ def _positive_int(value: str) -> int:
     return n
 
 
+def _single_char(value: str) -> str:
+    """argparse type that accepts exactly one character (usage error otherwise)."""
+    if len(value) != 1:
+        raise argparse.ArgumentTypeError(
+            f"must be exactly one character, got {value!r}"
+        )
+    return value
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Print a centered ASCII Christmas tree.",
@@ -118,13 +127,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--deco",
-        type=str,
+        type=_single_char,
         default="@",
         help="character used to decorate the tree (default: @)",
     )
     parser.add_argument(
         "--trunk",
-        type=str,
+        type=_single_char,
         default="#",
         help="character used for the trunk (default: #)",
     )
