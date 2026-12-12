@@ -74,6 +74,20 @@ class ChristmasTreeTest(unittest.TestCase):
         self.assertEqual(lines[1], "  *")  # first tree row (right after the star)
         self.assertEqual(lines[-1], "  +")
 
+    def test_star_omitted(self):
+        # with show_star=False the output matches version 1.0.0 (no star)
+        out = plain(render(5, seed=42, show_star=False, deco_char="@", trunk_char="#"))
+        lines = out.splitlines()
+        self.assertEqual(lines[0], "  *")
+        # without show_star the star is present
+        self.assertIn("★", plain(render(5, seed=42)))
+
+    def test_cli_no_star_flag(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(main(["5", "--seed", "1", "--no-star"]), 0)
+        self.assertNotIn("★", plain(buf.getvalue()))
+
     def test_trunk_height(self):
         out = plain(render(5, seed=42, trunk_height=3, deco_char="@", trunk_char="#"))
         lines = out.splitlines()

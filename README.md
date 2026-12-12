@@ -13,7 +13,7 @@ dark yellow. The decorations change on every run unless you pass a seed.
 ## Usage
 
 ```
-python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-height H]
+python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-height H] [--no-star]
 ```
 
 ### Arguments
@@ -30,6 +30,7 @@ python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-
 | `--deco CHAR` | character used to decorate the tree | `@` |
 | `--trunk CHAR` | character used for the trunk | `#` |
 | `--trunk-height H` | number of trunk lines (use `0` to omit the trunk) | `1` |
+| `--no-star` | omit the yellow star on top (backward-compatible with version 1.0.0) | shown |
 
 ## Examples
 
@@ -76,7 +77,7 @@ X***X
 
 ## Notes
 
-- A yellow star `★` is always printed on top of the tree, centered like the rows.
+- A yellow star `★` is printed on top by default; use `--no-star` to omit it.
 - Decorations are printed in red and the trunk in dark yellow via ANSI codes.
 - Without a `--seed` the `@` decorations change on every run.
 - Even values (e.g. `6`, `10`) are rounded up to the nearest odd width so the

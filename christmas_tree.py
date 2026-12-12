@@ -21,12 +21,14 @@ def print_christmas_tree(
     deco_char: str = "@",
     trunk_char: str = "#",
     trunk_height: int = 1,
+    show_star: bool = True,
 ) -> None:
-    """Print a centered ASCII Christmas tree with a star on top and colors.
+    """Print a centered ASCII Christmas tree with colors.
 
     Each row is two columns wider than the previous and its left edge moves one
-    column inward, so every row stays centered on the trunk. A yellow star is
-    printed on top; decorations are colored red and the trunk dark yellow.
+    column inward, so every row stays centered on the trunk. Decorations are
+    colored red and the trunk dark yellow. By default a yellow star is printed on
+    top; pass ``show_star=False`` to omit it (like version 1.0.0).
 
     Raises:
         ValueError: if ``tree_base_size`` is smaller than 1.
@@ -41,8 +43,9 @@ def print_christmas_tree(
     base = tree_base_size + 1 if tree_base_size % 2 == 0 else tree_base_size
     center = base // 2
 
-    # Yellow star on top, centered exactly like every tree row.
-    print(" " * center + f"{BColors.YELLOW}★{BColors.ENDC}")
+    # Optional yellow star on top, centered exactly like every tree row.
+    if show_star:
+        print(" " * center + f"{BColors.YELLOW}★{BColors.ENDC}")
 
     indent = center
     steps = 1
@@ -107,6 +110,12 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="H",
         help="number of trunk lines (default: 1, use 0 to omit)",
     )
+    parser.add_argument(
+        "--no-star",
+        action="store_false",
+        dest="show_star",
+        help="omit the star on top (backward-compatible with version 1.0.0)",
+    )
     return parser
 
 
@@ -119,6 +128,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         deco_char=args.deco,
         trunk_char=args.trunk,
         trunk_height=args.trunk_height,
+        show_star=args.show_star,
     )
     return 0
 
