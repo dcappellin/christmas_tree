@@ -1,0 +1,41 @@
+name: Create Release
+
+# Ad ogni push di un nuovo tag (es. v1.3.0) crea una GitHub Release:
+#  - nome della release = nome del tag
+#  - pubblicata come "latest" (draft=false, prerelease=false)
+#  - body con "Full Changelog: PRECEDENTE...NUOVO" linkato alla pagina compare
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # serve tutta la cronologia per trovare il tag precedente
+
+      - name: Trova il tag precedente
+        id: prev
+        run: |
+          PREV_TAG=""
+          # Tag precedente = ultimo tag raggiungibile dal commit genitore di quello nuovo
+          if git describe --tags --abbrev=0 "${GITHUB_SHA}^" >/dev/null 2>&1; then
+            PREV_TAG="$(git describe --tags --abbrev=0 "${GITHUB_SHA}^")"
+          fi
+          echo "previous_tag=${PREV_TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Crea la Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body: "${{ steps.prev.outputs.previous_tag != '' && format('Full Changelog: [{0}...{1}](https://github.com/{2}/compare/{0}...{1}', steps.prev.outputs.previous_tag, steps.prev.outputs.tag_name, github.repository) || format('Full Changelog: [{0}](https://github.com/{1}/compare/{0}', steps.prev.outputs.tag_name, github.repository) }}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
