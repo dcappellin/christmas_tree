@@ -46,6 +46,26 @@ $ christmas-tree 5
 The version number is read dynamically from `version.txt` (single source of
 truth, see `AGENTS.md`).
 
+## Docker
+
+The image is published on GitHub Container Registry as a multi-arch manifest
+(`linux/amd64` + `linux/arm64`), so it runs natively on both Intel and Apple
+Silicon machines:
+
+```console
+$ docker pull ghcr.io/dcappellin/print_christmas_tree:latest
+$ docker run --rm -it ghcr.io/dcappellin/print_christmas_tree:latest 8
+```
+
+**Colors in the terminal:** the CLI emits ANSI colors only when its output is a
+terminal. `docker run` without `-t` does not allocate a pseudo-TTY, so colors
+are suppressed. Use `-it` (interactive + TTY) to get colors in iTerm, or pass
+`--color` to force them regardless of the TTY (useful in scripts/pipes):
+
+```console
+$ docker run --rm ghcr.io/dcappellin/print_christmas_tree:latest 8 --color
+```
+
 ## Examples
 
 ```console
