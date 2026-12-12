@@ -51,10 +51,13 @@ def print_christmas_tree(
     is unset; pass ``use_color=True``/``False`` to override the auto-detection.
 
     Raises:
-        ValueError: if ``tree_base_size`` is smaller than 1.
+        ValueError: if ``tree_base_size`` is smaller than 1 or ``trunk_height``
+        is negative.
     """
     if tree_base_size < 1:
         raise ValueError(f"tree_base_size must be >= 1, got {tree_base_size}")
+    if trunk_height < 0:
+        raise ValueError(f"trunk_height must be >= 0, got {trunk_height}")
 
     color = _color_enabled(sys.stdout, use_color)
 
@@ -99,6 +102,17 @@ def _positive_int(value: str) -> int:
     return n
 
 
+def _non_negative_int(value: str) -> int:
+    """argparse type that accepts only integers >= 0 (usage error otherwise)."""
+    try:
+        n = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"'{value}' is not an integer")
+    if n < 0:
+        raise argparse.ArgumentTypeError(f"'{value}' must be >= 0")
+    return n
+
+
 def _single_char(value: str) -> str:
     """argparse type that accepts exactly one character (usage error otherwise)."""
     if len(value) != 1:
@@ -139,7 +153,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--trunk-height",
-        type=int,
+        type=_non_negative_int,
         default=1,
         metavar="H",
         help="number of trunk lines (default: 1, use 0 to omit)",

@@ -155,6 +155,21 @@ class ChristmasTreeTest(unittest.TestCase):
                 main(["5", "--deco", "XX"])
         self.assertEqual(exc.exception.code, 2)
 
+    def test_function_rejects_negative_trunk_height(self):
+        with self.assertRaises(ValueError):
+            render(5, seed=42, trunk_height=-1)
+
+    def test_cli_rejects_negative_trunk_height(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            with self.assertRaises(SystemExit) as exc:
+                main(["5", "--trunk-height", "-1"])
+        self.assertEqual(exc.exception.code, 2)
+
+    def test_cli_accepts_zero_trunk_height(self):
+        out = render(5, seed=42, trunk_height=0)
+        self.assertNotIn("#", plain(out))
+
     def test_cli_rejects_multi_char_trunk(self):
         buf = io.StringIO()
         with redirect_stdout(buf):
