@@ -143,16 +143,14 @@ class ChristmasTreeTest(unittest.TestCase):
 
     def test_cli_rejects_negative(self):
         buf = io.StringIO()
-        with redirect_stdout(buf):
-            with self.assertRaises(SystemExit) as exc:
-                main(["-5"])
+        with redirect_stdout(buf), self.assertRaises(SystemExit) as exc:
+            main(["-5"])
         self.assertEqual(exc.exception.code, 2)  # argparse usage error
 
     def test_cli_rejects_multi_char_deco(self):
         buf = io.StringIO()
-        with redirect_stdout(buf):
-            with self.assertRaises(SystemExit) as exc:
-                main(["5", "--deco", "XX"])
+        with redirect_stdout(buf), self.assertRaises(SystemExit) as exc:
+            main(["5", "--deco", "XX"])
         self.assertEqual(exc.exception.code, 2)
 
     def test_function_rejects_negative_trunk_height(self):
@@ -161,9 +159,8 @@ class ChristmasTreeTest(unittest.TestCase):
 
     def test_cli_rejects_negative_trunk_height(self):
         buf = io.StringIO()
-        with redirect_stdout(buf):
-            with self.assertRaises(SystemExit) as exc:
-                main(["5", "--trunk-height", "-1"])
+        with redirect_stdout(buf), self.assertRaises(SystemExit) as exc:
+            main(["5", "--trunk-height", "-1"])
         self.assertEqual(exc.exception.code, 2)
 
     def test_cli_accepts_zero_trunk_height(self):
@@ -172,9 +169,8 @@ class ChristmasTreeTest(unittest.TestCase):
 
     def test_cli_rejects_multi_char_trunk(self):
         buf = io.StringIO()
-        with redirect_stdout(buf):
-            with self.assertRaises(SystemExit) as exc:
-                main(["5", "--trunk", "++"])
+        with redirect_stdout(buf), self.assertRaises(SystemExit) as exc:
+            main(["5", "--trunk", "++"])
         self.assertEqual(exc.exception.code, 2)
 
 

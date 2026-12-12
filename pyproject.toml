@@ -1,0 +1,6 @@
+[tool.ruff]
+# Keep Python 3.9 compatibility: annotations stay as Optional[...] (no PEP 604).
+target-version = "py39"
+
+[tool.ruff.lint]
+ignore = ["UP045"]  # PEP 604 `X | None` requires Python >= 3.10 at runtime
