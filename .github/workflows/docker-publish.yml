@@ -39,8 +39,8 @@ jobs:
         with:
           context: .
           push: true
-          provenance: true  # publish a provenance attestation (GHCR shows it as an unknown/unknown platform entry; this is expected)
-          sbom: true        # publish an SBOM attestation (adds another unknown/unknown platform entry; expected)
+          provenance: false  # no attestation manifest: keeps GHCR free of the "unknown/unknown" platform entry
+          sbom: false
           tags: |
             ghcr.io/${{ github.repository }}:${{ steps.meta.outputs.version }}
             ghcr.io/${{ github.repository }}:latest
