@@ -83,6 +83,7 @@ X***X
 - Even values (e.g. `6`, `10`) are rounded up to the nearest odd width so the
   tree stays symmetric.
 - Invalid input (e.g. `0` or `-5`) is rejected with a usage error (exit code 2).
+- Characters that are special in the shell (e.g. `#`) must be passed as a single quoted string, e.g. `--deco "#"`. The trunk already defaults to `#`, so you only need to quote when changing the decoration.
 
 ## Running the tests
 
