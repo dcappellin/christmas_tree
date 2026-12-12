@@ -37,7 +37,7 @@ python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-
 ## Examples
 
 ```console
-$ python3 print_christmas_tree 5 --seed 42
+$ python3 christmas_tree.py 5 --seed 42
   ★
   *
  **@
@@ -46,7 +46,7 @@ $ python3 print_christmas_tree 5 --seed 42
 ```
 
 ```console
-$ python3 print_christmas_tree 10 --seed 7
+$ python3 christmas_tree.py 10 --seed 7
      ★
      *
     *@*
@@ -58,7 +58,7 @@ $ python3 print_christmas_tree 10 --seed 7
 ```
 
 ```console
-$ python3 print_christmas_tree 5 --seed 42 --trunk-height 3
+$ python3 christmas_tree.py 5 --seed 42 --trunk-height 3
   ★
   *
  **@
@@ -69,7 +69,7 @@ $ python3 print_christmas_tree 5 --seed 42 --trunk-height 3
 ```
 
 ```console
-$ python3 print_christmas_tree 5 --seed 1 --deco X --trunk +
+$ python3 christmas_tree.py 5 --seed 1 --deco X --trunk +
   ★
   *
  X**
