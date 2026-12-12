@@ -7,6 +7,13 @@ import random
 from typing import Optional
 
 
+class BColors:
+    YELLOW = "\033[93m"
+    RED = "\033[91m"
+    DARKYELLOW = "\033[33m"
+    ENDC = "\033[0m"
+
+
 def print_christmas_tree(
     tree_base_size: int,
     *,
@@ -15,10 +22,11 @@ def print_christmas_tree(
     trunk_char: str = "#",
     trunk_height: int = 1,
 ) -> None:
-    """Print a centered ASCII Christmas tree.
+    """Print a centered ASCII Christmas tree with a star on top and colors.
 
     Each row is two columns wider than the previous and its left edge moves one
-    column inward, so every row stays centered on the trunk.
+    column inward, so every row stays centered on the trunk. A yellow star is
+    printed on top; decorations are colored red and the trunk dark yellow.
 
     Raises:
         ValueError: if ``tree_base_size`` is smaller than 1.
@@ -33,19 +41,23 @@ def print_christmas_tree(
     base = tree_base_size + 1 if tree_base_size % 2 == 0 else tree_base_size
     center = base // 2
 
+    # Yellow star on top, centered exactly like every tree row.
+    print(" " * center + f"{BColors.YELLOW}★{BColors.ENDC}")
+
     indent = center
     steps = 1
     while steps <= base:
         row = ["*"] * steps
         # Place `steps // 2` decorations at random, distinct positions.
         for pos in rng.sample(range(steps), steps // 2):
-            row[pos] = deco_char
+            row[pos] = f"{BColors.RED}{deco_char}{BColors.ENDC}"
         print(" " * indent + "".join(row))
         steps += 2
         indent -= 1
 
+    colored_trunk = f"{BColors.DARKYELLOW}{trunk_char}{BColors.ENDC}"
     for _ in range(trunk_height):
-        print(" " * center + trunk_char)
+        print(" " * center + colored_trunk)
 
 
 def _positive_int(value: str) -> int:

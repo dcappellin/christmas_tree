@@ -3,9 +3,12 @@
 Print a centered ASCII Christmas tree. 🎄
 
 Each row is two columns wider than the previous one and its left edge moves one
-column inward, so every row stays centered on the trunk. Rows are decorated with
-random characters, and the decorations change on every run unless you pass a
-seed.
+column inward, so every row stays centered on the trunk. A yellow star `★` sits
+on top, rows are decorated with random red characters, and the trunk is drawn in
+dark yellow. The decorations change on every run unless you pass a seed.
+
+> Color output uses ANSI escape codes. The examples below show the plain ASCII,
+> with `★` marking the star at the top.
 
 ## Usage
 
@@ -32,6 +35,7 @@ python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-
 
 ```console
 $ python3 print_christmas_tree 5 --seed 42
+  ★
   *
  **@
 @***@
@@ -40,6 +44,7 @@ $ python3 print_christmas_tree 5 --seed 42
 
 ```console
 $ python3 print_christmas_tree 10 --seed 7
+     ★
      *
     *@*
    *@*@*
@@ -51,6 +56,7 @@ $ python3 print_christmas_tree 10 --seed 7
 
 ```console
 $ python3 print_christmas_tree 5 --seed 42 --trunk-height 3
+  ★
   *
  **@
 @***@
@@ -61,6 +67,7 @@ $ python3 print_christmas_tree 5 --seed 42 --trunk-height 3
 
 ```console
 $ python3 print_christmas_tree 5 --seed 1 --deco X --trunk +
+  ★
   *
  X**
 X***X
@@ -69,6 +76,8 @@ X***X
 
 ## Notes
 
+- A yellow star `★` is always printed on top of the tree, centered like the rows.
+- Decorations are printed in red and the trunk in dark yellow via ANSI codes.
 - Without a `--seed` the `@` decorations change on every run.
 - Even values (e.g. `6`, `10`) are rounded up to the nearest odd width so the
   tree stays symmetric.

@@ -1,10 +1,14 @@
 """Tests for christmas_tree.print_christmas_tree and its CLI."""
 
 import io
+import re
 import unittest
 from contextlib import redirect_stdout
 
-from christmas_tree import main, print_christmas_tree
+from christmas_tree import BColors, main, print_christmas_tree
+
+# Matches ANSI escape sequences like "\x1b[93m".
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 def render(tree_base_size, **kwargs):
@@ -15,6 +19,11 @@ def render(tree_base_size, **kwargs):
     return buf.getvalue()
 
 
+def plain(text):
+    """Strip ANSI color codes so layout can be asserted character by character."""
+    return ANSI.sub("", text)
+
+
 class ChristmasTreeTest(unittest.TestCase):
     def test_rejects_invalid_size(self):
         for bad in (0, -1, -10):
@@ -22,13 +31,12 @@ class ChristmasTreeTest(unittest.TestCase):
                 print_christmas_tree(bad)
 
     def test_single_row_tree(self):
-        out = render(1, seed=1, deco_char="@", trunk_char="#")
-        self.assertEqual(out.splitlines(), ["*", "#"])
+        # size 1 -> star, one row, trunk (center = 0)
+        out = plain(render(1, seed=1, deco_char="@", trunk_char="#"))
+        self.assertEqual(out.splitlines(), ["★", "*", "#"])
 
     def test_reproducible_with_seed(self):
-        out1 = render(10, seed=42)
-        out2 = render(10, seed=42)
-        self.assertEqual(out1, out2)
+        self.assertEqual(render(10, seed=42), render(10, seed=42))
 
     def test_different_seeds_differ(self):
         self.assertNotEqual(render(10, seed=1), render(10, seed=2))
@@ -37,32 +45,41 @@ class ChristmasTreeTest(unittest.TestCase):
         for n in range(1, 21):
             base = n + (1 if n % 2 == 0 else 0)  # rounded up to odd
             center = base // 2
-            out = render(n, seed=7, deco_char="@", trunk_char="#")
+            out = plain(render(n, seed=7, deco_char="@", trunk_char="#"))
             lines = out.splitlines()
 
-            # first row: center spaces then a single star
-            self.assertEqual(lines[0], " " * center + "*")
-            # trunk: center spaces then '#'
-            self.assertEqual(lines[-1], " " * center + "#")
-            # no trailing whitespace on any line
-            self.assertEqual(out, "".join(line + "\n" for line in lines))
+            # star centered on top, then the tree rows, then the trunk
+            self.assertEqual(lines[0], " " * center + "★")
+            self.assertRegex(lines[-1], r"^ {" + str(center) + r"}#$")
+            # no blank lines and no trailing whitespace anywhere
+            self.assertTrue(all(line == line.rstrip() for line in lines))
 
+            rows = lines[1:-1]
             # left edge moves inward by 1 per row, reaching column 0 at the bottom
-            left = [len(line) - len(line.lstrip(" ")) for line in lines[:-1]]
+            left = [len(line) - len(line.lstrip(" ")) for line in rows]
             self.assertEqual(left, list(range(center, -1, -1)))
             # bottom tree row spans the full base width
-            self.assertEqual(len(lines[-2]), base)
+            self.assertEqual(len(rows[-1].strip()), base)
+
+    def test_color_codes_present(self):
+        # the star, decorations and trunk each carry their own ANSI color
+        out = render(5, seed=42, deco_char="@", trunk_char="#")
+        self.assertIn(f"{BColors.YELLOW}★{BColors.ENDC}", out)
+        self.assertIn(BColors.RED, out)
+        self.assertIn(BColors.DARKYELLOW, out)
 
     def test_custom_characters(self):
-        out = render(5, seed=42, deco_char="X", trunk_char="+")
-        self.assertEqual(out.splitlines()[0], "  *")
-        self.assertEqual(out.splitlines()[-1], "  +")
+        out = plain(render(5, seed=42, deco_char="X", trunk_char="+"))
+        lines = out.splitlines()
+        self.assertEqual(lines[1], "  *")  # first tree row (right after the star)
+        self.assertEqual(lines[-1], "  +")
 
     def test_trunk_height(self):
-        out = render(5, seed=42, trunk_height=3, deco_char="@", trunk_char="#")
-        self.assertEqual(out.splitlines()[-3], "  #")
-        self.assertEqual(out.splitlines()[-2], "  #")
-        self.assertEqual(out.splitlines()[-1], "  #")
+        out = plain(render(5, seed=42, trunk_height=3, deco_char="@", trunk_char="#"))
+        lines = out.splitlines()
+        self.assertEqual(lines[-3], "  #")
+        self.assertEqual(lines[-2], "  #")
+        self.assertEqual(lines[-1], "  #")
 
     def test_cli_success_returns_zero(self):
         buf = io.StringIO()
