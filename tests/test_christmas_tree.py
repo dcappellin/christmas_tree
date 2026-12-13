@@ -225,5 +225,20 @@ class ChristmasTreeTest(unittest.TestCase):
         self.assertIn("/", out)
         self.assertIn("\\", out)
 
+    def test_three_d_gradient_is_diagonal_north_west(self):
+        # Lit from the north-west: rows get darker toward the bottom, so the
+        # base row is darker than the upper rows.
+        rows = plain(render(9, seed=42, three_d=True)).splitlines()
+        self.assertIn("▒", rows[3])  # upper rows stay light
+        self.assertGreater(rows[-2].count("▓"), rows[3].count("▓"))
+
+    def test_cli_light_flag_removed(self):
+        # The --light option no longer exists; the NW gradient is the default.
+        buf = io.StringIO()
+        with redirect_stdout(buf), self.assertRaises(SystemExit) as exc:
+            main(["7", "--3d", "--light", "nw"])
+        self.assertEqual(exc.exception.code, 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

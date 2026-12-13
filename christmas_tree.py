@@ -17,9 +17,9 @@ class BColors:
     ENDC = "\033[0m"
 
 
-# Shading ramp for the 3D cone: light (sparse) -> dark (dense), left to right.
-# The light comes from the left, so the shaded side is the right one and the
-# shadow is cast to the right -- consistent with the ``--shadow`` option.
+# Shading ramp for the 3D cone: light (sparse) -> dark (dense), diagonal:
+# the cone is lit from the north-west, so the top-left is bright and the
+# bottom-right dark. The shadow stays on the right.
 SHADE_RAMP = "░▒▓"
 
 
@@ -37,18 +37,28 @@ def _color_enabled(stream, use_color: Optional[bool]) -> bool:
     return stream.isatty()
 
 
-def _three_d_row(width: int, deco_char: str, rng: random.Random, paint) -> list:
+def _three_d_row(
+    width: int,
+    deco_char: str,
+    rng: random.Random,
+    paint,
+    row_index: int = 0,
+    row_count: int = 1,
+) -> list:
     """Build one row of the 3D cone: ``/`` + shaded interior + ``\\``.
 
-    The interior is filled with a light->dark ramp so the cone looks lit from
-    the left. ``width // 2`` red decorations replace interior characters. The
-    top row (width 1) is just the apex ``*``.
+    The interior is filled with a diagonal light->dark ramp so the cone looks
+    lit from the north-west: the brightness depends on both the column and
+    the row (``row_index`` out of ``row_count``), so the top-left is bright
+    and the bottom-right dark. ``width // 2`` red decorations replace
+    interior characters. The top row (width 1) is just the apex ``*``.
     """
     if width == 1:
         return ["*"]
+    y = row_index / (row_count - 1) if row_count > 1 else 0.0
     interior = []
     for j in range(1, width - 1):
-        t = j / (width - 1)
+        t = 0.5 * (j / (width - 1)) + 0.5 * y
         idx = min(int(t * len(SHADE_RAMP)), len(SHADE_RAMP) - 1)
         interior.append(SHADE_RAMP[idx])
     row = ["/"] + interior + ["\\"]
@@ -80,8 +90,8 @@ def print_christmas_tree(
     tree row, as if the tree casts a shadow to the right.
 
     ``three_d=True`` renders the tree as a shaded cone (``/`` and ``\\`` edges
-    with a light->dark interior ramp) so it reads as a 3D object lit from the
-    left. The two options combine.
+    with a diagonal interior ramp) so it reads as a 3D object lit from the
+    north-west: top-left bright, bottom-right dark. The options combine.
 
     Colors are emitted only when the output stream is a terminal and ``NO_COLOR``
     is unset; pass ``use_color=True``/``False`` to override the auto-detection.
@@ -111,11 +121,13 @@ def print_christmas_tree(
     if show_star:
         print(" " * center + paint(BColors.YELLOW, "★"))
 
+    row_count = (base + 1) // 2  # number of cone rows (steps 1, 3, ..., base)
+    row_index = 0
     indent = center
     steps = 1
     while steps <= base:
         if three_d:
-            row = _three_d_row(steps, deco_char, rng, paint)
+            row = _three_d_row(steps, deco_char, rng, paint, row_index, row_count)
         else:
             row = ["*"] * steps
             # Place `steps // 2` decorations at random, distinct positions.
@@ -127,6 +139,7 @@ def print_christmas_tree(
         print(" " * indent + line)
         steps += 2
         indent -= 1
+        row_index += 1
 
     colored_trunk = paint(BColors.DARKYELLOW, trunk_char)
     for _ in range(trunk_height):
@@ -215,7 +228,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--3d",
         action="store_true",
         dest="three_d",
-        help="render the tree as a shaded 3D cone (lit from the left)",
+        help="render the tree as a shaded 3D cone",
     )
     color_group = parser.add_mutually_exclusive_group()
     color_group.add_argument(
