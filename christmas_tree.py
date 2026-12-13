@@ -87,8 +87,9 @@ def print_christmas_tree(
     colored red and the trunk dark yellow. By default a yellow star is printed on
     top; pass ``show_star=False`` to omit it (like version 1.0.0).
 
-    ``shadow=True`` appends a dark-gray shadow column just to the right of every
-    tree row; the column darkens toward the bottom (``░`` -> ``▓``), as the
+    ``shadow=True`` appends a dark-gray shadow column just to the right of the
+    tree rows with width >= 3 (the star ``★`` and the ``*`` apex carry no
+    shadow); the column darkens toward the bottom (``░`` -> ``▓``), as the
     north-west light casts the shadow toward the south-east.
 
     ``three_d=True`` renders the tree as a shaded cone (``/`` and ``\\`` edges
@@ -125,6 +126,8 @@ def print_christmas_tree(
 
     row_count = (base + 1) // 2  # number of cone rows (steps 1, 3, ..., base)
     row_index = 0
+    shade_count = max(row_count - 1, 1)  # rows with width >= 3 carry the shadow
+    shade_index = 0
     indent = center
     steps = 1
     while steps <= base:
@@ -136,10 +139,11 @@ def print_christmas_tree(
             for pos in rng.sample(range(steps), steps // 2):
                 row[pos] = paint(BColors.RED, deco_char)
         line = "".join(row)
-        if shadow:
-            y = row_index / (row_count - 1) if row_count > 1 else 0.0
+        if shadow and steps > 1:
+            y = shade_index / (shade_count - 1) if shade_count > 1 else 0.0
             shade = SHADE_RAMP[min(int(y * len(SHADE_RAMP)), len(SHADE_RAMP) - 1)]
             line += paint(BColors.DARKGRAY, shade)
+            shade_index += 1
         print(" " * indent + line)
         steps += 2
         indent -= 1

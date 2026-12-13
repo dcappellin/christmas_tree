@@ -177,13 +177,15 @@ class ChristmasTreeTest(unittest.TestCase):
     def test_shadow_appends_column_to_rows(self):
         out = plain(render(7, seed=42, shadow=True))
         lines = out.splitlines()
-        # star and trunk carry no shadow; every tree row ends with a shade char
+        # the star and the apex `*` carry no shadow; the trunk neither
         self.assertFalse(lines[0].endswith("░"))   # star
+        self.assertTrue(lines[1].endswith("*"))         # apex is bare
+        self.assertFalse(lines[1].endswith("░"))
         self.assertFalse(lines[-1].endswith("░"))  # trunk
-        for line in lines[1:-1]:
+        for line in lines[2:-1]:
             self.assertIn(line[-1], "░▒▓")
         # the shadow darkens toward the bottom (light from the north-west)
-        self.assertTrue(lines[1].endswith("░"))    # top tree row: lightest
+        self.assertTrue(lines[2].endswith("░"))    # first shaded row: lightest
         self.assertTrue(lines[-2].endswith("▓"))   # base row: darkest
 
     def test_shadow_off_by_default(self):
@@ -211,7 +213,7 @@ class ChristmasTreeTest(unittest.TestCase):
 
     def test_three_d_and_shadow_combine(self):
         out = plain(render(7, seed=42, three_d=True, shadow=True))
-        for row in out.splitlines()[1:-1]:
+        for row in out.splitlines()[2:-1]:
             self.assertIn(row[-1], "░▒▓")
 
     def test_cli_shadow_flag(self):
