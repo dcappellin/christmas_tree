@@ -30,7 +30,7 @@ def _color_enabled(stream, use_color: Optional[bool]) -> bool:
     return stream.isatty()
 
 
-def print_christmas_tree(
+def christmas_tree(
     tree_base_size: int,
     *,
     seed: Optional[int] = None,
@@ -184,7 +184,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[list[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    print_christmas_tree(
+    christmas_tree(
         args.tree_base_size,
         seed=args.seed,
         deco_char=args.deco,

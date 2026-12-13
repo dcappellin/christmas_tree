@@ -1,4 +1,4 @@
-# print_christmas_tree
+# christmas_tree
 
 Print a centered ASCII Christmas tree. 🎄
 
@@ -53,8 +53,8 @@ The image is published on GitHub Container Registry as a multi-arch manifest
 Silicon machines:
 
 ```console
-$ docker pull ghcr.io/dcappellin/print_christmas_tree:latest
-$ docker run --rm -it ghcr.io/dcappellin/print_christmas_tree:latest 8
+$ docker pull ghcr.io/dcappellin/christmas_tree:latest
+$ docker run --rm -it ghcr.io/dcappellin/christmas_tree:latest 8
 ```
 
 **Colors in the terminal:** the CLI emits ANSI colors only when its output is a
@@ -63,7 +63,7 @@ are suppressed. Use `-it` (interactive + TTY) to get colors in iTerm, or pass
 `--color` to force them regardless of the TTY (useful in scripts/pipes):
 
 ```console
-$ docker run --rm ghcr.io/dcappellin/print_christmas_tree:latest 8 --color
+$ docker run --rm ghcr.io/dcappellin/christmas_tree:latest 8 --color
 ```
 
 ## Examples
