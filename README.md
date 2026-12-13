@@ -13,7 +13,7 @@ dark yellow. The decorations change on every run unless you pass a seed.
 ## Usage
 
 ```
-python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-height H] [--no-star] [--color | --no-color]
+python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-height H] [--no-star] [--shadow] [--3d] [--color | --no-color]
 ```
 
 ### Arguments
@@ -31,6 +31,8 @@ python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-
 | `--trunk CHAR` | character used for the trunk | `#` |
 | `--trunk-height H` | number of trunk lines (use `0` to omit the trunk) | `1` |
 | `--no-star` | omit the yellow star on top (backward-compatible with version 1.0.0) | shown |
+| `--shadow` | append a dark-gray shaded column to the right of each row (light comes from the left) | off |
+| `--3d` | render the tree as a lit 3D cone with `/`...`\` edges and an `░▒▓` gradient | flat |
 | `--color` | force colored output | auto (terminal only) |
 | `--no-color` | disable colored output | — |
 
@@ -109,9 +111,41 @@ X***X
   +
 ```
 
+```console
+$ python3 christmas_tree.py 7 --seed 42 --shadow
+   ★
+   *░
+  **@░
+ @***@░
+*@@**@*░
+   #
+```
+
+```console
+$ python3 christmas_tree.py 7 --seed 42 --3d
+   ★
+   *
+  /@\
+ /@@▓\
+/@@▒▓@\
+   #
+```
+
+```console
+$ python3 christmas_tree.py 7 --seed 42 --3d --shadow
+   ★
+   *░
+  /@\░
+ /@@▓\░
+/@@▒▓@\░
+   #
+```
+
 ## Notes
 
 - A yellow star `★` is printed on top by default; use `--no-star` to omit it.
+- `--shadow` adds a dark-gray `░` column on the right of every tree row (the star and trunk are excluded), giving the impression of light coming from the left.
+- `--3d` draws the tree as a cone with `/` and `\` edges and an `░▒▓` shading gradient (lighter on the left, darker on the right); red decorations are placed inside only. The two flags combine.
 - Decorations are printed in red and the trunk in dark yellow via ANSI codes.
 - Colors are printed only when the output is a terminal and `NO_COLOR` is unset; use `--color` to force them or `--no-color` to disable them.
 - Without a `--seed` the `@` decorations change on every run.

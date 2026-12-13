@@ -174,5 +174,56 @@ class ChristmasTreeTest(unittest.TestCase):
         self.assertEqual(exc.exception.code, 2)
 
 
+    def test_shadow_appends_column_to_rows(self):
+        out = plain(render(7, seed=42, shadow=True))
+        lines = out.splitlines()
+        # star and trunk carry no shadow; every tree row ends with the shade char
+        self.assertFalse(lines[0].endswith("░"))   # star
+        self.assertFalse(lines[-1].endswith("░"))  # trunk
+        for line in lines[1:-1]:
+            self.assertTrue(line.endswith("░"))
+
+    def test_shadow_off_by_default(self):
+        self.assertNotIn("░", plain(render(7, seed=42)))
+
+    def test_shadow_color_when_enabled(self):
+        out = render(7, seed=42, shadow=True, use_color=True)
+        self.assertIn(BColors.DARKGRAY, out)
+
+    def test_three_d_cone_edges(self):
+        out = plain(render(7, seed=42, three_d=True))
+        rows = out.splitlines()[1:-1]  # skip star and trunk
+        # apex row is a single "*"; wider rows are /...backslash
+        self.assertEqual(rows[0].strip(), "*")
+        for row in rows[1:]:
+            stripped = row.strip()
+            self.assertTrue(stripped.startswith("/"))
+            self.assertTrue(stripped.endswith("\\"))
+
+    def test_three_d_reproducible_with_seed(self):
+        self.assertEqual(
+            render(7, seed=42, three_d=True),
+            render(7, seed=42, three_d=True),
+        )
+
+    def test_three_d_and_shadow_combine(self):
+        out = plain(render(7, seed=42, three_d=True, shadow=True))
+        for row in out.splitlines()[1:-1]:
+            self.assertTrue(row.endswith("░"))
+
+    def test_cli_shadow_flag(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(main(["7", "--seed", "1", "--shadow"]), 0)
+        self.assertIn("░", plain(buf.getvalue()))
+
+    def test_cli_3d_flag(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(main(["7", "--seed", "1", "--3d"]), 0)
+        out = plain(buf.getvalue())
+        self.assertIn("/", out)
+        self.assertIn("\\", out)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

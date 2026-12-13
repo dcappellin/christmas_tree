@@ -13,7 +13,14 @@ class BColors:
     YELLOW = "\033[93m"
     RED = "\033[91m"
     DARKYELLOW = "\033[33m"
+    DARKGRAY = "\033[90m"
     ENDC = "\033[0m"
+
+
+# Shading ramp for the 3D cone: light (sparse) -> dark (dense), left to right.
+# The light comes from the left, so the shaded side is the right one and the
+# shadow is cast to the right -- consistent with the ``--shadow`` option.
+SHADE_RAMP = "░▒▓"
 
 
 def _color_enabled(stream, use_color: Optional[bool]) -> bool:
@@ -30,6 +37,26 @@ def _color_enabled(stream, use_color: Optional[bool]) -> bool:
     return stream.isatty()
 
 
+def _three_d_row(width: int, deco_char: str, rng: random.Random, paint) -> list:
+    """Build one row of the 3D cone: ``/`` + shaded interior + ``\\``.
+
+    The interior is filled with a light->dark ramp so the cone looks lit from
+    the left. ``width // 2`` red decorations replace interior characters. The
+    top row (width 1) is just the apex ``*``.
+    """
+    if width == 1:
+        return ["*"]
+    interior = []
+    for j in range(1, width - 1):
+        t = j / (width - 1)
+        idx = min(int(t * len(SHADE_RAMP)), len(SHADE_RAMP) - 1)
+        interior.append(SHADE_RAMP[idx])
+    row = ["/"] + interior + ["\\"]
+    for pos in rng.sample(range(1, width - 1), width // 2):
+        row[pos] = paint(BColors.RED, deco_char)
+    return row
+
+
 def print_christmas_tree(
     tree_base_size: int,
     *,
@@ -38,6 +65,8 @@ def print_christmas_tree(
     trunk_char: str = "#",
     trunk_height: int = 1,
     show_star: bool = True,
+    shadow: bool = False,
+    three_d: bool = False,
     use_color: Optional[bool] = None,
 ) -> None:
     """Print a centered ASCII Christmas tree with colors.
@@ -46,6 +75,13 @@ def print_christmas_tree(
     column inward, so every row stays centered on the trunk. Decorations are
     colored red and the trunk dark yellow. By default a yellow star is printed on
     top; pass ``show_star=False`` to omit it (like version 1.0.0).
+
+    ``shadow=True`` appends a dark-gray ``░`` column just to the right of every
+    tree row, as if the tree casts a shadow to the right.
+
+    ``three_d=True`` renders the tree as a shaded cone (``/`` and ``\\`` edges
+    with a light->dark interior ramp) so it reads as a 3D object lit from the
+    left. The two options combine.
 
     Colors are emitted only when the output stream is a terminal and ``NO_COLOR``
     is unset; pass ``use_color=True``/``False`` to override the auto-detection.
@@ -78,11 +114,17 @@ def print_christmas_tree(
     indent = center
     steps = 1
     while steps <= base:
-        row = ["*"] * steps
-        # Place `steps // 2` decorations at random, distinct positions.
-        for pos in rng.sample(range(steps), steps // 2):
-            row[pos] = paint(BColors.RED, deco_char)
-        print(" " * indent + "".join(row))
+        if three_d:
+            row = _three_d_row(steps, deco_char, rng, paint)
+        else:
+            row = ["*"] * steps
+            # Place `steps // 2` decorations at random, distinct positions.
+            for pos in rng.sample(range(steps), steps // 2):
+                row[pos] = paint(BColors.RED, deco_char)
+        line = "".join(row)
+        if shadow:
+            line += paint(BColors.DARKGRAY, "░")
+        print(" " * indent + line)
         steps += 2
         indent -= 1
 
@@ -164,6 +206,17 @@ def build_parser() -> argparse.ArgumentParser:
         dest="show_star",
         help="omit the star on top (backward-compatible with version 1.0.0)",
     )
+    parser.add_argument(
+        "--shadow",
+        action="store_true",
+        help="cast a shadow to the right of the tree (░ column)",
+    )
+    parser.add_argument(
+        "--3d",
+        action="store_true",
+        dest="three_d",
+        help="render the tree as a shaded 3D cone (lit from the left)",
+    )
     color_group = parser.add_mutually_exclusive_group()
     color_group.add_argument(
         "--color",
@@ -191,6 +244,8 @@ def main(argv: Optional[list[str]] = None) -> int:
         trunk_char=args.trunk,
         trunk_height=args.trunk_height,
         show_star=args.show_star,
+        shadow=args.shadow,
+        three_d=args.three_d,
         use_color=args.use_color,
     )
     return 0
