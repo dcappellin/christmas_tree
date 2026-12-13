@@ -7,7 +7,7 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from christmas_tree import BColors, main, christmas_tree
+from christmas_tree import BColors, christmas_tree, main
 
 # Matches ANSI escape sequences like "\x1b[93m".
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
