@@ -1,4 +1,4 @@
-"""Tests for christmas_tree.print_christmas_tree and its CLI."""
+"""Tests for christmas_tree.christmas_tree and its CLI."""
 
 import io
 import os
@@ -7,7 +7,7 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from christmas_tree import BColors, main, print_christmas_tree
+from christmas_tree import BColors, main, christmas_tree
 
 # Matches ANSI escape sequences like "\x1b[93m".
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
@@ -21,10 +21,10 @@ class TtyStringIO(io.StringIO):
 
 
 def render(tree_base_size, **kwargs):
-    """Run print_christmas_tree and return its stdout as a string."""
+    """Run christmas_tree and return its stdout as a string."""
     buf = io.StringIO()
     with redirect_stdout(buf):
-        print_christmas_tree(tree_base_size, **kwargs)
+        christmas_tree(tree_base_size, **kwargs)
     return buf.getvalue()
 
 
@@ -37,7 +37,7 @@ class ChristmasTreeTest(unittest.TestCase):
     def test_rejects_invalid_size(self):
         for bad in (0, -1, -10):
             with self.assertRaises(ValueError):
-                print_christmas_tree(bad)
+                christmas_tree(bad)
 
     def test_single_row_tree(self):
         # size 1 -> star, one row, trunk (center = 0)
@@ -88,13 +88,13 @@ class ChristmasTreeTest(unittest.TestCase):
     def test_auto_color_on_tty(self):
         buf = TtyStringIO()
         with redirect_stdout(buf):
-            print_christmas_tree(5, seed=42)
+            christmas_tree(5, seed=42)
         self.assertIn("\x1b", buf.getvalue())
 
     def test_no_color_env_var(self):
         buf = TtyStringIO()
         with redirect_stdout(buf), mock.patch.dict(os.environ, {"NO_COLOR": "1"}):
-            print_christmas_tree(5, seed=42)
+            christmas_tree(5, seed=42)
         self.assertNotIn("\x1b", buf.getvalue())
 
     def test_cli_color_flag(self):
