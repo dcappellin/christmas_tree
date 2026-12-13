@@ -31,7 +31,7 @@ python3 christmas_tree.py N [--seed SEED] [--deco CHAR] [--trunk CHAR] [--trunk-
 | `--trunk CHAR` | character used for the trunk | `#` |
 | `--trunk-height H` | number of trunk lines (use `0` to omit the trunk) | `1` |
 | `--no-star` | omit the yellow star on top (backward-compatible with version 1.0.0) | shown |
-| `--shadow` | append a dark-gray shaded column to the right of each row (light comes from the left) | off |
+| `--shadow` | append a dark-gray shadow column to the right of each row (darkens toward the bottom: the north-west light casts the shadow toward the south-east) | off |
 | `--3d` | render the tree as a lit 3D cone with `/`...`\` edges and a diagonal `░▒▓` gradient (lit from the north-west) | flat |
 | `--color` | force colored output | auto (terminal only) |
 | `--no-color` | disable colored output | — |
@@ -115,9 +115,9 @@ X***X
 $ python3 christmas_tree.py 7 --seed 42 --shadow
    ★
    *░
-  **@░
- @***@░
-*@@**@*░
+  **@▒
+ @***@▓
+*@@**@*▓
    #
 ```
 
@@ -135,9 +135,9 @@ $ python3 christmas_tree.py 7 --seed 42 --3d
 $ python3 christmas_tree.py 7 --seed 42 --3d --shadow
    ★
    *░
-  /@\░
- /@@▓\░
-/@@▓▓@\░
+  /@\▒
+ /@@▓\▓
+/@@▓▓@\▓
    #
 ```
 
@@ -155,7 +155,7 @@ $ python3 christmas_tree.py 9 --seed 42 --3d
 ## Notes
 
 - A yellow star `★` is printed on top by default; use `--no-star` to omit it.
-- `--shadow` adds a dark-gray `░` column on the right of every tree row (the star and trunk are excluded), giving the impression of light coming from the left.
+- `--shadow` adds a dark-gray shadow column on the right of every tree row (the star and trunk are excluded); the column darkens toward the bottom (`░` -> `▓`), consistent with light from the north-west casting the shadow toward the south-east.
 - `--3d` draws the tree as a cone with `/` and `\` edges and a diagonal `░▒▓` shading gradient lit from the north-west (top-left brightest, bottom-right darkest); red decorations are placed inside only. The two flags combine.
 - Decorations are printed in red and the trunk in dark yellow via ANSI codes.
 - Colors are printed only when the output is a terminal and `NO_COLOR` is unset; use `--color` to force them or `--no-color` to disable them.

@@ -17,9 +17,10 @@ class BColors:
     ENDC = "\033[0m"
 
 
-# Shading ramp for the 3D cone: light (sparse) -> dark (dense), diagonal:
-# the cone is lit from the north-west, so the top-left is bright and the
-# bottom-right dark. The shadow stays on the right.
+# Shading ramp: light (sparse) -> dark (dense). The 3D cone uses it diagonally
+# (lit from the north-west: top-left bright, bottom-right dark); the shadow
+# column uses it vertically, darkening toward the bottom -- the north-west
+# light casts the shadow toward the south-east.
 SHADE_RAMP = "░▒▓"
 
 
@@ -86,8 +87,9 @@ def print_christmas_tree(
     colored red and the trunk dark yellow. By default a yellow star is printed on
     top; pass ``show_star=False`` to omit it (like version 1.0.0).
 
-    ``shadow=True`` appends a dark-gray ``░`` column just to the right of every
-    tree row, as if the tree casts a shadow to the right.
+    ``shadow=True`` appends a dark-gray shadow column just to the right of every
+    tree row; the column darkens toward the bottom (``░`` -> ``▓``), as the
+    north-west light casts the shadow toward the south-east.
 
     ``three_d=True`` renders the tree as a shaded cone (``/`` and ``\\`` edges
     with a diagonal interior ramp) so it reads as a 3D object lit from the
@@ -135,7 +137,9 @@ def print_christmas_tree(
                 row[pos] = paint(BColors.RED, deco_char)
         line = "".join(row)
         if shadow:
-            line += paint(BColors.DARKGRAY, "░")
+            y = row_index / (row_count - 1) if row_count > 1 else 0.0
+            shade = SHADE_RAMP[min(int(y * len(SHADE_RAMP)), len(SHADE_RAMP) - 1)]
+            line += paint(BColors.DARKGRAY, shade)
         print(" " * indent + line)
         steps += 2
         indent -= 1
